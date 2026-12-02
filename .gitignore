@@ -1,0 +1,23 @@
+# Dataset (trop gros pour GitHub : chacun le garde en local dans data/)
+data/*
+!data/README.md
+
+# Compilation
+build/
+*.o
+*.obj
+*.exe
+*.out
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Archives
+*.zip
