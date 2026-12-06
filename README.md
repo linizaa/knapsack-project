@@ -1,16 +1,16 @@
 # Projet Knapsack – Algorithmes avancés et complexité (USTHB 2026/2027)
 
-Implémentation en **C++17** et analyse expérimentale du problème du sac à dos
+Implémentation en **C++** et analyse expérimentale du problème du sac à dos
 (0/1 : exhaustif + programmation dynamique ; fractionnaire : gloutons).
 
 ## Équipe et responsabilités
 
 | Membre | Nom | Code | Infrastructure / analyse |
 |---|---|---|---|
-| A | _à remplir_ | DFS récursif, DFS itératif | Lecture des CSV, échantillonnage, vérification croisée ; analyse III.1 (DFS) |
-| B | _à remplir_ | BFS | Banc d'essai (chrono, timeout, mémoire, export CSV) ; analyse III.1 (BFS, mémoire) |
-| C | _à remplir_ | DP top-down, DP bottom-up | Reconstruction de solution, mémoire ; analyse III.2 |
-| D | _à remplir_ | 3 gloutons fractionnaires | Les 4 graphes ; analyses III.3 et III.4 |
+| A | Ait Hamouda Liniza | DFS récursif, DFS itératif | Lecture des CSV, échantillonnage, vérification croisée ; analyse III.1 (DFS) |
+| B | Merouane Yasmine | BFS | Banc d'essai (chrono, timeout, mémoire, export CSV) ; analyse III.1 (BFS, mémoire) |
+| C | Boudjimi naila | DP top-down, DP bottom-up | Reconstruction de solution, mémoire ; analyse III.2 |
+| D | feridj saoussen | 3 gloutons fractionnaires | Les 4 graphes ; analyses III.3 et III.4 |
 
 Revue croisée du code : A relit C, C relit B, B relit D, D relit A.
 
