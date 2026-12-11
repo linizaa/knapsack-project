@@ -1,7 +1,7 @@
 # Membre A : Introduction + DFS
 
 > BROUILLON (version 2, avec VOS mesures de results/A_dfs_bench.csv). À réécrire avec vos mots.
-> Les passages `[À REMPLIR]` attendent des résultats que vous n'avez pas encore (n = 50, crosscheck, BFS/DP).
+> Les passages `[À REMPLIR]` attendent des informations que vous n'avez pas encore (caractéristiques du PC, crosscheck avec BFS/DP).
 
 ## 1. Introduction
 
@@ -86,7 +86,7 @@ espace **O(n)** (la pile contient au plus n+1 cadres de taille constante).
 ## 4. Résultats et discussion III.1 (partie DFS)
 
 **Conditions de mesure.** Compilation g++ -O2 ; chaque temps est la moyenne de 3 exécutions (2 si l'exécution dépasse 2 s),
-avec écart-type dans le CSV ; une instance par famille et par taille ; timeout 60 s. `[À REMPLIR : processeur / RAM de votre PC]`.
+avec écart-type dans le CSV ; une instance par famille et par taille ; timeout 60 s pour n ≤ 30 et 10 s pour n = 50. 11th Gen Intel(R) Core(TM) i5-1135G7 / 8,00 Go.
 Les tailles n = 22, 24, 26, 28 sont des **instances dérivées** : on garde les k premiers objets de l'instance n = 30
 de la même famille et on réduit la capacité dans la même proportion. Elles ne viennent donc pas directement du dataset.
 
@@ -172,9 +172,43 @@ que `large_capacity`. Observation à signaler : pour `multiple_optima`, la part 
 ### À partir de quelle taille l'exhaustif devient-il impraticable ?
 
 Jusqu'à n = 30, toutes les instances sont résolues : au plus 5,1 s en récursif et 32,3 s en itératif (`large_capacity`).
-On ne présente **aucune estimation de temps** au-delà : on rapporte seulement les mesures réalisées et les timeouts.
-`[À REMPLIR : résultat de n = 50 avec bench_dfs (voir commande), timeouts rapportés tels quels.]`
-Comparaison de nombres de nœuds possible : environ 2·10⁹ nœuds à n = 30 contre un arbre de 2^50 ≈ 10^15 nœuds à n = 50.
+
+À **n = 50** (timeout fixé à 10 s, une instance par famille ; le CSV est `results/A_dfs_n50.csv`) :
+- **DFS récursif** : 8 timeouts sur 10. Seules deux instances sont résolues : `greedy_trap` (1 374 nœuds, 0,002 ms)
+  et `small_capacity` (1 579 801 717 nœuds, 2 961 ms).
+- **DFS itératif** : 9 timeouts sur 10. Seule `greedy_trap` est résolue (0,024 ms). Sur `small_capacity`, il a atteint le
+  timeout après 627 480 399 nœuds ; le récursif en a eu besoin de 1 579 801 717 pour finir (c'est le même arbre),
+  donc l'itératif n'en avait parcouru qu'environ 40 % quand le temps a été écoulé.
+
+**Tableau 3 : n = 50, timeout 10 s (nombre de nœuds explorés au moment de l'arrêt, en milliards).**
+
+| Famille | DFS récursif | DFS itératif |
+|---|---|---|
+| uncorrelated | TIMEOUT (4,30) | TIMEOUT (0,60) |
+| weakly_correlated | TIMEOUT (4,52) | TIMEOUT (0,63) |
+| strongly_correlated | TIMEOUT (4,80) | TIMEOUT (0,63) |
+| subset_sum | TIMEOUT (4,75) | TIMEOUT (0,64) |
+| inverse_strongly_correlated | TIMEOUT (5,30) | TIMEOUT (0,61) |
+| almost_equal_weights | TIMEOUT (4,74) | TIMEOUT (0,63) |
+| multiple_optima | TIMEOUT (4,79) | TIMEOUT (0,65) |
+| greedy_trap | 0,002 ms (1 374 nœuds) | 0,024 ms (1 374 nœuds) |
+| small_capacity | 2 961 ms (1,58 milliard de nœuds) | TIMEOUT (0,63) |
+| large_capacity | TIMEOUT (4,22) | TIMEOUT (0,66) |
+
+Lecture du tableau :
+- Un timeout n'est **pas un résultat** : dans le CSV, `value = 0` pour ces lignes ne veut pas dire « valeur optimale 0 »,
+  et aucun temps n'est donné (on ne l'invente pas).
+- En 10 s, le récursif explore 4,2 à 5,3 milliards de nœuds et l'itératif 0,6 à 0,66 milliard : le rapport est d'environ 7,
+  le même que pour n ≤ 30. Les timeouts confirment donc la mesure de la question 2.
+- L'arbre complet de n = 50 contient 2^51 − 1 ≈ 2,25·10^15 nœuds. Pour `large_capacity` (arbre presque complet), les
+  4,2 milliards de nœuds explorés représentent moins de 0,0002 % de l'arbre.
+- Les deux instances résolues sont celles où la capacité coupe presque tout l'arbre (`greedy_trap` : 6,1·10⁻¹³ de l'arbre ;
+  `small_capacity` : 7,0·10⁻⁷). Ce n'est pas l'algorithme qui devient plus efficace, c'est l'instance qui est facile.
+
+**Conclusion et limite.** L'exhaustif est praticable jusqu'à n = 30 pour toutes les familles ; à n = 50, 8 instances sur 10
+dépassent 10 s même pour le DFS le plus rapide. Le dataset ne contient pas de taille entre 30 et 50 : on ne peut donc pas dire
+précisément à partir de quelle taille les familles difficiles dépassent la limite de temps, seulement qu'elle se situe
+entre 30 et 50. On ne donne aucune estimation de temps pour les instances qui ont atteint le timeout.
 
 ## 5. Contribution du membre A
 - Code : DFS récursif, DFS itératif, module de lecture des CSV, `crosscheck`, `bench_dfs`.
