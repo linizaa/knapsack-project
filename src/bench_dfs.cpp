@@ -4,15 +4,16 @@
 // (moyenne + écart-type), compte les noeuds explorés et écrit tout dans un CSV.
 //
 // Tailles mesurées :
-//   - natives (lues dans le dataset) : n = 10, 20, 30
+//   - natives (lues dans le dataset) : n = 10, 20, 30, 50   (n = 50 : on s'attend à des TIMEOUTS)
 //   - dérivées (créées à partir des instances n=30) : n = 22, 24, 26, 28
 //       On garde les k premiers objets et on réduit la capacité dans la même proportion
 //       (W' = W * somme_poids_k / somme_poids_totale), pour garder la même "tension" du problème.
 //       !! À signaler dans le rapport : ce sont des instances dérivées, pas du dataset original.
 //
-// Usage :  bench_dfs [dataRoot=data] [timeoutSec=60] [reps=3] [maxN=30] [outCsv=results/A_dfs_bench.csv] [perFamily=1]
+// Usage :  bench_dfs [dataRoot=data] [timeoutSec=60] [reps=3] [maxN=30] [outCsv=results/A_dfs_bench.csv] [perFamily=1] [minN=0]
 //   Exemple rapide (1 min)  :  bench_dfs data 60 3 26
 //   Exemple complet (long)  :  bench_dfs data 60 3 30
+//   Seulement n = 50 (timeouts)  :  bench_dfs data 10 1 50 results/A_dfs_n50.csv 1 50
 //
 // Règles de mesure :
 //   - run très court (< 5 ms) : on répète l'appel plusieurs fois dans la mesure et on divise
@@ -92,17 +93,20 @@ int main(int argc, char** argv) {
     int maxN = argc > 4 ? std::atoi(argv[4]) : 30;
     std::string outPath = argc > 5 ? argv[5] : "results/A_dfs_bench.csv";
     int perFamily = argc > 6 ? std::atoi(argv[6]) : 1;
+    int minN = argc > 7 ? std::atoi(argv[7]) : 0;      // ignore les tailles < minN
 
     // ---- Construction de la liste des cas, par taille croissante ----
     std::vector<Case> cases;
     try {
         std::vector<Instance> n30 = loadSample(root, 30, perFamily);
-        for (int n : {10, 20}) if (n <= maxN)
+        for (int n : {10, 20}) if (n <= maxN && n >= minN)
             for (auto& in : loadSample(root, n, perFamily)) cases.push_back({in, false});
-        for (int k : {22, 24, 26, 28}) if (k <= maxN)
+        for (int k : {22, 24, 26, 28}) if (k <= maxN && k >= minN)
             for (auto& in : n30) cases.push_back({derive(in, k), true});
-        if (30 <= maxN)
+        if (30 <= maxN && 30 >= minN)
             for (auto& in : n30) cases.push_back({in, false});
+        if (50 <= maxN && 50 >= minN)       // taille native la plus proche : exhaustif très probablement impossible
+            for (auto& in : loadSample(root, 50, perFamily)) cases.push_back({in, false});
     } catch (const std::exception& e) {
         std::cerr << "Erreur : " << e.what() << "\n";
         return 1;
