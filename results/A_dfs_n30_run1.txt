@@ -1,0 +1,99 @@
+[KB002001] famille=uncorrelated  n=30  W=8362
+  DFS recursif   valeur=13903        3870.685 ms  (22 objets)
+  DFS iteratif   valeur=13903       28965.300 ms  (22 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002101] famille=weakly_correlated  n=30  W=7205
+  DFS recursif   valeur=8050         4002.247 ms  (17 objets)
+  DFS iteratif   valeur=8050        30453.888 ms  (17 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002201] famille=strongly_correlated  n=30  W=5848
+  DFS recursif   valeur=7847         3130.116 ms  (20 objets)
+  DFS iteratif   valeur=7847        21148.258 ms  (20 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002301] famille=subset_sum  n=30  W=6930
+  DFS recursif   valeur=6930         2236.347 ms  (19 objets)
+  DFS iteratif   valeur=6930        14679.637 ms  (19 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002401] famille=inverse_strongly_correlated  n=30  W=5734
+  DFS recursif   valeur=5034         1812.769 ms  (7 objets)
+  DFS iteratif   valeur=5034        10559.505 ms  (7 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002501] famille=almost_equal_weights  n=30  W=8616
+  DFS recursif   valeur=12038        4936.691 ms  (17 objets)
+  DFS iteratif   valeur=12038       28034.849 ms  (17 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002601] famille=multiple_optima  n=30  W=3822
+  DFS recursif   valeur=12978        2314.486 ms  (14 objets)
+  DFS iteratif   valeur=12978       16396.080 ms  (14 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002701] famille=greedy_trap  n=30  W=988
+  DFS recursif   valeur=988             0.003 ms  (2 objets)
+  DFS iteratif   valeur=988             0.011 ms  (2 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002801] famille=small_capacity  n=30  W=1324
+  DFS recursif   valeur=3935            0.052 ms  (7 objets)
+  DFS iteratif   valeur=3935            0.394 ms  (7 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
+
+[KB002901] famille=large_capacity  n=30  W=12616
+  DFS recursif   valeur=13395        5114.933 ms  (27 objets)
+  DFS iteratif   valeur=13395       32463.182 ms  (27 objets)
+  BFS            [A FAIRE]
+  DP top-down    [A FAIRE]
+  DP bottom-up   [A FAIRE]
+  Glouton valeur [A FAIRE]
+  Glouton poids  [A FAIRE]
+  Glouton ratio  [A FAIRE]
