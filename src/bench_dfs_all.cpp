@@ -10,7 +10,7 @@
 //   si un algorithme fait TIMEOUT sur une famille a la taille n, on ne le relance plus
 //   sur cette famille pour les tailles suivantes (l'arbre est encore plus grand).
 //   Ces cas sont notes "non lance" dans la console et ne sont pas ecrits dans le CSV :
-//   on ne leur donne ni temps ni valeur (a expliquer dans le rapport).
+//   on ne leur donne ni temps ni valeur.
 //
 // Usage :  bench_dfs_all [dataRoot=data] [timeoutSec=10] [reps=3] [outCsv=results/A_dfs_all.csv] [perFamily=1]
 //   Exemple :  .\bench_dfs_all.exe data 10 3 results/A_dfs_all.csv 1

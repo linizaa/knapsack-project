@@ -8,7 +8,7 @@
 //   - dérivées (créées à partir des instances n=30) : n = 22, 24, 26, 28
 //       On garde les k premiers objets et on réduit la capacité dans la même proportion
 //       (W' = W * somme_poids_k / somme_poids_totale), pour garder la même "tension" du problème.
-//       !! À signaler dans le rapport : ce sont des instances dérivées, pas du dataset original.
+//       Remarque : ce sont des instances dérivées, pas des instances du dataset original.
 //
 // Usage :  bench_dfs [dataRoot=data] [timeoutSec=60] [reps=3] [maxN=30] [outCsv=results/A_dfs_bench.csv] [perFamily=1] [minN=0]
 //   Exemple rapide (1 min)  :  bench_dfs data 60 3 26

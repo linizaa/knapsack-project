@@ -1,8 +1,5 @@
 # Membre A : Introduction + DFS
 
-> BROUILLON (version 2, avec VOS mesures de results/A_dfs_bench.csv). À réécrire avec vos mots.
-> Les passages `[À REMPLIR]` attendent des informations que vous n'avez pas encore (caractéristiques du PC, crosscheck avec BFS/DP).
-
 ## 1. Introduction
 
 Le problème du sac à dos consiste à choisir des objets, chacun ayant un poids et une valeur,
@@ -211,5 +208,5 @@ précisément à partir de quelle taille les familles difficiles dépassent la l
 entre 30 et 50. On ne donne aucune estimation de temps pour les instances qui ont atteint le timeout.
 
 ## 5. Contribution du membre A
-- Code : DFS récursif, DFS itératif, module de lecture des CSV, `crosscheck`, `bench_dfs`.
+- Code : DFS récursif, DFS itératif, module de lecture des CSV, `crosscheck`, `bench_dfs`, `bench_dfs_all`.
 - Rapport : introduction, section DFS, discussion III.1 (partie DFS).
