@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
             if (ran[0] && ran[1] && !st[0].last.timeout && !st[1].last.timeout
                 && st[0].last.value != st[1].last.value) {
                 ++mismatches;
-                std::printf("  !!! VALEURS DIFFERENTES sur %s\n", in.id.c_str());
+                std::printf("  ATTENTION : valeurs differentes sur %s\n", in.id.c_str());
             }
         }
 

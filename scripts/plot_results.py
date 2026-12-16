@@ -1,9 +1,8 @@
-"""Membre D : exemple de graphe à partir d'un CSV de résultats.
+"""Membre D : temps moyen par algorithme et par taille n, à partir d'un CSV de résultats.
 
-Usage :  python scripts/plot_results.py results/results.csv
+Usage :  python scripts/plot_results.py results/A_dfs_bench.csv
 
-Colonnes attendues : algo,n,instance_id,family,capacity,time_ms,value,timeout,mem_kb
-À adapter / compléter pour produire les 4 graphes obligatoires.
+Colonnes utilisées : algo, n, time_ms, timeout (format de bench.hpp).
 Les timeouts (timeout == 1) ne sont PAS tracés : on ne dessine pas de temps inventé.
 Prérequis : pip install pandas matplotlib
 """

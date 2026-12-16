@@ -11,29 +11,27 @@ static int failures = 0;
 static void check01(const char* name, const std::function<Result01()>& f,
                     const std::vector<long long>& w, const std::vector<long long>& v,
                     long long W, long long expected) {
-    try {
-        Result01 r = f();
-        long long sw = 0, sv = 0;
-        for (int i : r.items) { sw += w[i]; sv += v[i]; }
-        bool ok = (r.value == expected) && (sv == r.value) && (sw <= W);
-        std::printf("%-16s %s (valeur=%lld, attendu=%lld)\n", name, ok ? "OK    " : "ECHEC ", r.value, expected);
-        if (!ok) failures++;
-    } catch (const NotImplemented&) { std::printf("%-16s [A FAIRE]\n", name); }
+    Result01 r = f();
+    long long sw = 0, sv = 0;
+    for (int i : r.items) { sw += w[i]; sv += v[i]; }
+    // bonne valeur, et les objets renvoyés donnent bien cette valeur sans dépasser W
+    bool ok = (r.value == expected) && (sv == r.value) && (sw <= W);
+    std::printf("%-16s %s (valeur=%lld, attendu=%lld)\n", name, ok ? "OK    " : "ECHEC ", r.value, expected);
+    if (!ok) failures++;
 }
 
 static void checkFrac(const char* name, const std::function<ResultFrac()>& f,
                       const std::vector<long long>& w, const std::vector<long long>& v,
                       long long W, double expected, bool mustBeOptimal) {
-    try {
-        ResultFrac r = f();
-        double sw = 0, sv = 0;
-        for (auto& [i, fr] : r.items) { sw += w[i] * fr; sv += v[i] * fr; }
-        bool ok = std::fabs(sv - r.value) < 1e-6 && sw <= W + 1e-6;
-        if (mustBeOptimal) ok = ok && std::fabs(r.value - expected) < 1e-6;
-        std::printf("%-16s %s (valeur=%.3f%s)\n", name, ok ? "OK    " : "ECHEC ", r.value,
-                    mustBeOptimal ? "" : ", pas forcement optimal");
-        if (!ok) failures++;
-    } catch (const NotImplemented&) { std::printf("%-16s [A FAIRE]\n", name); }
+    ResultFrac r = f();
+    double sw = 0, sv = 0;
+    for (auto& [i, fr] : r.items) { sw += w[i] * fr; sv += v[i] * fr; }
+    // solution réalisable ; seul le glouton par ratio doit en plus être optimal
+    bool ok = std::fabs(sv - r.value) < 1e-6 && sw <= W + 1e-6;
+    if (mustBeOptimal) ok = ok && std::fabs(r.value - expected) < 1e-6;
+    std::printf("%-16s %s (valeur=%.3f%s)\n", name, ok ? "OK    " : "ECHEC ", r.value,
+                mustBeOptimal ? "" : ", pas forcement optimal");
+    if (!ok) failures++;
 }
 
 int main() {
@@ -51,6 +49,6 @@ int main() {
     checkFrac("Glouton poids", [&] { return greedyLowestWeight(fw, fv, FW); }, fw, fv, FW, 240, false);
     checkFrac("Glouton ratio", [&] { return greedyBestRatio(fw, fv, FW); }, fw, fv, FW, 240, true);
 
-    std::printf("\n%s\n", failures ? "Des tests ont ECHOUE." : "Aucun echec (les [A FAIRE] ne comptent pas).");
+    std::printf("\n%s\n", failures ? "Des tests ont ECHOUE." : "Tous les tests sont OK.");
     return failures ? 1 : 0;
 }

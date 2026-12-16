@@ -1,6 +1,8 @@
-// Experiences DP (Membre C). Ecrit un CSV pour les graphes de D.
-// Usage : run_dp.exe <racine> <sortie.csv> <timeout_s> <replicats_max> <nb_runs> <n1> <n2> ...
-// Exemple : run_dp.exe "C:/.../knapsack_dataset_students" results/dp_results.csv 60 3 3 10 20 30
+// Membre C : banc de mesure des deux DP (top-down et bottom-up) sur le dataset.
+// Pour chaque instance : temps moyen sur nb_runs exécutions, statut (ok / timeout / memout),
+// vérification de la solution, et mémoire théorique des tables. Écrit un CSV.
+// Usage : run_dp <racine> <sortie.csv> <timeout_s> <replicats_max> <nb_runs> <n1> <n2> ...
+// Exemple : run_dp data results/C_dp.csv 60 3 3 10 20 30 50 75 100 150 250 400 650 1000 1600 2500 4000 10000
 #include <chrono>
 #include <cstdlib>
 #include <fstream>

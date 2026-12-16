@@ -1,10 +1,11 @@
 // Membre A : vérification croisée des algorithmes 0/1
 //
-// Pour chaque instance d'un échantillon, on lance tous les algorithmes 0/1 déjà écrits
+// Pour chaque instance d'un échantillon, on lance les cinq algorithmes 0/1
 // (DFS récursif, DFS itératif, BFS, DP top-down, DP bottom-up) et on vérifie :
 //   1) la solution renvoyée est VALIDE : poids total <= W et somme des valeurs == valeur annoncée
 //   2) tous les algorithmes donnent la MÊME valeur optimale
-// Les algorithmes pas encore écrits ([A FAIRE]) et les timeouts sont ignorés (et comptés).
+// Les exécutions arrêtées (timeout ou mémoire insuffisante) n'ont pas de valeur :
+// elles sont ignorées dans la comparaison, mais comptées dans le résumé.
 //
 // Usage :  crosscheck [dataRoot=data] [n=10] [perFamily=2] [timeoutSec=10]
 // Code de sortie : 0 si aucun écart, 1 sinon.
@@ -40,7 +41,7 @@ int main(int argc, char** argv) {
         {"DP bottom-up", [](const Instance& i, double t) { return dpBottomUp(i.weights, i.values, i.capacity, t); }, false},
     };
 
-    int problems = 0, timeouts = 0, comparedInstances = 0;
+    int problems = 0, stopped = 0, comparedInstances = 0;
     std::vector<int> okCount(algos.size(), 0);
 
     for (const Instance& in : instances) {
@@ -48,20 +49,18 @@ int main(int argc, char** argv) {
         std::vector<std::string> names;
         for (size_t a = 0; a < algos.size(); ++a) {
             if (algos[a].exhaustive && in.n > 40) continue;      // exhaustif impraticable
-            try {
-                Result01 r = algos[a].run(in, timeout);
-                if (r.timeout) { ++timeouts; continue; }
+            Result01 r = algos[a].run(in, timeout);
+            if (r.timeout || r.memout) { ++stopped; continue; }   // pas de valeur à comparer
 
-                long long sw = 0, sv = 0;
-                for (int idx : r.items) { sw += in.weights[idx]; sv += in.values[idx]; }
-                if (sw > in.capacity || sv != r.value) {
-                    ++problems;
-                    std::printf("SOLUTION INVALIDE  [%s] %s : %s  (poids total=%lld, W=%lld, somme des valeurs=%lld, valeur annoncee=%lld)\n",
-                                in.id.c_str(), in.family.c_str(), algos[a].name, sw, in.capacity, sv, r.value);
-                } else ++okCount[a];
-                values.push_back(r.value);
-                names.push_back(algos[a].name);
-            } catch (const NotImplemented&) { /* pas encore écrit : on ignore */ }
+            long long sw = 0, sv = 0;
+            for (int idx : r.items) { sw += in.weights[idx]; sv += in.values[idx]; }
+            if (sw > in.capacity || sv != r.value) {
+                ++problems;
+                std::printf("SOLUTION INVALIDE  [%s] %s : %s  (poids total=%lld, W=%lld, somme des valeurs=%lld, valeur annoncee=%lld)\n",
+                            in.id.c_str(), in.family.c_str(), algos[a].name, sw, in.capacity, sv, r.value);
+            } else ++okCount[a];
+            values.push_back(r.value);
+            names.push_back(algos[a].name);
         }
 
         if (values.size() >= 2) {
@@ -81,7 +80,7 @@ int main(int argc, char** argv) {
     for (size_t a = 0; a < algos.size(); ++a)
         std::printf("  %-14s solutions valides : %d\n", algos[a].name, okCount[a]);
     std::printf("Instances comparees (>= 2 algorithmes) : %d\n", comparedInstances);
-    std::printf("Timeouts ignores : %d\n", timeouts);
+    std::printf("Executions arretees (timeout ou memoire) ignorees : %d\n", stopped);
     std::printf("%s\n", problems == 0 ? "RESULTAT : aucun ecart." : "RESULTAT : DES ECARTS ONT ETE TROUVES !");
     return problems == 0 ? 0 : 1;
 }

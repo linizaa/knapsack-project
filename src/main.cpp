@@ -1,6 +1,6 @@
 // main.cpp : lance tous les algorithmes sur un échantillon d'instances et affiche un résumé.
 //   Usage :  ./knapsack_main [dataRoot=data] [n=10] [perFamily=1] [timeoutSec=10]
-// Les algorithmes pas encore écrits sont signalés "[A FAIRE]" sans faire planter le programme.
+// Un timeout ou un dépassement mémoire est affiché tel quel : aucune valeur n'est inventée.
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
@@ -10,24 +10,20 @@
 #include "common.hpp"
 #include "dataset.hpp"
 
+// Lance un algorithme 0/1, mesure son temps et affiche le résultat.
 static void run01(const char* name, double timeout, const std::function<Result01()>& f) {
-    try {
-        Result01 r;
-        double ms = timeMs([&] { r = f(); });
-        if (r.timeout) std::printf("  %-14s TIMEOUT (>%.1fs)\n", name, timeout);
-        else std::printf("  %-14s valeur=%-10lld  %9.3f ms  (%zu objets)\n", name, r.value, ms, r.items.size());
-    } catch (const NotImplemented&) {
-        std::printf("  %-14s [A FAIRE]\n", name);
-    }
+    Result01 r;
+    double ms = timeMs([&] { r = f(); });
+    if (r.timeout) std::printf("  %-14s TIMEOUT (>%.1fs)\n", name, timeout);
+    else if (r.memout) std::printf("  %-14s MEMOIRE INSUFFISANTE\n", name);
+    else std::printf("  %-14s valeur=%-10lld  %9.3f ms  (%zu objets)\n", name, r.value, ms, r.items.size());
 }
+
+// Même chose pour une stratégie gloutonne (sac à dos fractionnaire).
 static void runFrac(const char* name, const std::function<ResultFrac()>& f) {
-    try {
-        ResultFrac r;
-        double ms = timeMs([&] { r = f(); });
-        std::printf("  %-14s valeur=%-12.3f  %9.3f ms  (%zu objets)\n", name, r.value, ms, r.items.size());
-    } catch (const NotImplemented&) {
-        std::printf("  %-14s [A FAIRE]\n", name);
-    }
+    ResultFrac r;
+    double ms = timeMs([&] { r = f(); });
+    std::printf("  %-14s valeur=%-12.3f  %9.3f ms  (%zu objets)\n", name, r.value, ms, r.items.size());
 }
 
 int main(int argc, char** argv) {

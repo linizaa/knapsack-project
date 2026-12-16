@@ -134,8 +134,7 @@ int main(int argc, char** argv) {
 
         Stat st[2];
         for (int a = 0; a < 2; ++a) {
-            try { st[a] = measure(algos[a].f, reps); }
-            catch (const NotImplemented&) { std::printf("[%s] %s : [A FAIRE]\n", in.id.c_str(), algos[a].name); return 1; }
+            st[a] = measure(algos[a].f, reps);
 
             const Result01& r = st[a].last;
             double treeSize = std::pow(2.0, in.n + 1) - 1.0;     // nombre total de noeuds si rien n'est coupe
@@ -156,7 +155,7 @@ int main(int argc, char** argv) {
         }
         if (!st[0].last.timeout && !st[1].last.timeout && st[0].last.value != st[1].last.value) {
             ++mismatches;
-            std::printf("  !!! VALEURS DIFFERENTES sur %s : %lld vs %lld\n", in.id.c_str(), st[0].last.value, st[1].last.value);
+            std::printf("  ATTENTION : valeurs differentes sur %s : %lld vs %lld\n", in.id.c_str(), st[0].last.value, st[1].last.value);
         }
     }
     std::printf("\nTermine. %s\n", mismatches == 0 ? "Les deux DFS donnent toujours la meme valeur." : "ATTENTION : ecarts de valeur trouves !");

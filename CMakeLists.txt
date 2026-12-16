@@ -9,38 +9,41 @@ endif()
 
 include_directories(include)
 
-# NB : si vous ajoutez un nouveau .cpp dans src/algorithms, relancez "cmake .." (GLOB).
+# Bibliothèque commune : les 8 algorithmes + la lecture du dataset.
+# (GLOB : après l'ajout d'un nouveau fichier dans src/algorithms, relancer "cmake ..")
 file(GLOB ALGO_SOURCES src/algorithms/*.cpp)
 add_library(knapsack_lib STATIC ${ALGO_SOURCES} src/dataset.cpp)
 if(WIN32)
   target_link_libraries(knapsack_lib psapi)   # mesure mémoire sous Windows
 endif()
-
-add_executable(knapsack_main src/main.cpp)
-target_link_libraries(knapsack_main knapsack_lib)
-
-add_executable(bench_bfs src/bench_bfs.cpp)
-target_link_libraries(bench_bfs knapsack_lib)
-
-add_executable(test_small tests/test_small.cpp)
-target_link_libraries(test_small knapsack_lib)
-
-# --- Membre C : test sur vraies instances et expériences DP ---
-add_executable(test_real tests/test_real.cpp)
-target_link_libraries(test_real knapsack_lib)
-
-add_executable(run_dp tools/run_dp.cpp)
-target_link_libraries(run_dp knapsack_lib)
-if(WIN32 AND NOT MSVC)
-  target_link_options(run_dp PRIVATE "-Wl,--stack,268435456")   # pile 256 Mo : récursion du DP top-down
-endif()
-
 if(MSVC)
   target_compile_options(knapsack_lib PRIVATE /W3)
 else()
   target_compile_options(knapsack_lib PRIVATE -Wall -Wextra)
 endif()
 
-# --- Membre D : banc de mesure des gloutons ---
-add_executable(bench_greedy src/bench_greedy.cpp src/greedy_verify.cpp)
-target_link_libraries(bench_greedy knapsack_lib)
+# Programme principal et tests
+add_executable(knapsack_main src/main.cpp)
+add_executable(test_small tests/test_small.cpp)
+add_executable(test_dp tests/test_dp.cpp)
+add_executable(test_real tests/test_real.cpp)
+add_executable(crosscheck src/crosscheck.cpp)
+
+# Bancs de mesure (un programme par membre)
+add_executable(bench_dfs src/bench_dfs.cpp)                              # A
+add_executable(bench_dfs_all src/bench_dfs_all.cpp)                      # A
+add_executable(bench_bfs src/bench_bfs.cpp)                              # B
+add_executable(run_dp tools/run_dp.cpp)                                  # C
+add_executable(bench_greedy src/bench_greedy.cpp src/greedy_verify.cpp)  # D
+
+foreach(prog knapsack_main test_small test_dp test_real crosscheck
+             bench_dfs bench_dfs_all bench_bfs run_dp bench_greedy)
+  target_link_libraries(${prog} knapsack_lib)
+endforeach()
+
+# Pile de 256 Mo : la DP top-down est récursive (profondeur n, jusqu'à 10 000)
+if(WIN32 AND NOT MSVC)
+  foreach(prog run_dp test_real)
+    target_link_options(${prog} PRIVATE "-Wl,--stack,268435456")
+  endforeach()
+endif()

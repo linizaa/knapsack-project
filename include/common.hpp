@@ -1,7 +1,6 @@
 // =====================================================================
-//  common.hpp : types et signatures COMMUNS à tout le groupe.
-//  Ne modifiez ce fichier qu'après discussion avec les 4 membres,
-//  via une Pull Request (tout le monde en dépend).
+//  common.hpp : types et signatures communs à tous les algorithmes.
+//  Tous les programmes (main, tests, bancs de mesure) utilisent cette interface.
 // =====================================================================
 #pragma once
 #include <chrono>
@@ -48,11 +47,6 @@ struct Deadline {
               std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                   std::chrono::duration<double>(seconds))) {}
     bool expired() const { return std::chrono::steady_clock::now() >= end; }
-};
-
-// ---- Exception levée par les fonctions pas encore écrites ----
-struct NotImplemented : std::runtime_error {
-    explicit NotImplemented(const std::string& what) : std::runtime_error(what) {}
 };
 
 // =====================================================================

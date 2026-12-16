@@ -1,10 +1,17 @@
-// dataset.cpp : lecture des CSV (Membre A)
+// dataset.cpp : lecture des CSV du benchmark (Membre A)
+//
+// Deux fichiers par taille n :
+//   instances_nXXXX.csv : instance_id,family,n,replicate,capacity
+//   items_nXXXX.csv     : instance_id,item_index,weight,profit   (item_index de 1 à n)
+// On lit d'abord les instances pour choisir l'échantillon, puis le fichier des objets
+// ligne par ligne (il peut faire plus de 100 Mo pour n = 10000).
 #include "dataset.hpp"
 #include <cstdio>
 #include <fstream>
 #include <string>
 #include <unordered_map>
 
+// Découpe une ligne CSV aux virgules (le dataset ne contient pas de guillemets).
 static std::vector<std::string> splitCSV(const std::string& line) {
     std::vector<std::string> out;
     size_t start = 0;
@@ -17,6 +24,7 @@ static std::vector<std::string> splitCSV(const std::string& line) {
     return out;
 }
 
+// Enlève le '\r' final des fichiers écrits sous Windows.
 static void stripCR(std::string& s) { if (!s.empty() && s.back() == '\r') s.pop_back(); }
 
 std::vector<Instance> loadSample(const std::string& dataRoot, int n, int perFamily) {
