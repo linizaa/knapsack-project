@@ -1,128 +1,105 @@
-// Membre B : Bench BFS - dataset de la PROF (direct CSV, sans dataset.cpp)
-// Version CORRIGEE : detecte l'echec memoire pour n=30
-#include <chrono>
+// Membre B : banc de mesure du BFS sur le dataset
+//
+// Pour chaque instance de l'échantillon (perFamily instances par famille, 10 familles) :
+//   - lance le BFS plusieurs fois et garde le temps MOYEN ;
+//   - note le statut : ok, timeout (temps limite) ou memout (limite d'états atteinte) ;
+//   - note le plus grand nombre d'états présents en même temps dans la file, et la
+//     mémoire correspondante (états * taille d'un état) : c'est la mémoire propre au BFS.
+// Un timeout ou un memout est RAPPORTÉ : pas de temps ni de valeur inventés (colonnes vides).
+//
+// Usage : bench_bfs [dataRoot=data] [timeoutSec=10] [reps=3] [perFamily=2]
+//                   [outCsv=results/B_bfs.csv] [tailles=10,20,30]
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
-#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
+
+#include "bench.hpp"
 #include "bfs.hpp"
 #include "common.hpp"
+#include "dataset.hpp"
 
-using namespace std;
+namespace {
 
-// Coupe une ligne "a,b,c" en morceaux
-vector<string> split(string s, char c) {
-    vector<string> out; string cur;
-    stringstream ss(s);
-    while (getline(ss, cur, c)) out.push_back(cur);
-    return out;
+std::vector<int> lireTailles(const std::string& texte) {   // "10,20,30" -> {10, 20, 30}
+    std::vector<int> tailles;
+    std::stringstream ss(texte);
+    std::string morceau;
+    while (std::getline(ss, morceau, ','))
+        if (!morceau.empty()) tailles.push_back(std::stoi(morceau));
+    return tailles;
 }
 
-// Essaie d'ouvrir le fichier dans plusieurs endroits possibles
-ifstream ouvrir(string rel) {
-    ifstream f(rel);
-    if (f.is_open()) return f;
-    ifstream f2("../../" + rel);
-    if (f2.is_open()) return f2;
-    ifstream f3("../" + rel);
-    if (f3.is_open()) return f3;
-    return f;
+const char* nomStatut(BfsStatus st) {
+    if (st == BfsStatus::TIMEOUT) return "timeout";
+    if (st == BfsStatus::MEMORY_LIMIT) return "memout";
+    return "ok";
 }
 
-int main() {
-    ofstream csv("resultats_bfs.csv");
-    csv << "n,family,id,valeur,temps_ms,timeout,echec_memoire,peakQueue,nodes\n";
+}  // namespace
 
-    vector<int> tailles = {10, 20, 30};
+int main(int argc, char** argv) {
+    const std::string root = argc > 1 ? argv[1] : "data";
+    const double timeout = argc > 2 ? std::atof(argv[2]) : 10.0;
+    const int reps = argc > 3 ? std::atoi(argv[3]) : 3;
+    const int perFamily = argc > 4 ? std::atoi(argv[4]) : 2;
+    const std::string outPath = argc > 5 ? argv[5] : "results/B_bfs.csv";
+    const std::vector<int> tailles = lireTailles(argc > 6 ? argv[6] : "10,20,30");
+
+    std::ofstream csv(outPath);
+    if (!csv) { std::cerr << "Impossible d'ecrire " << outPath << " (le dossier results existe ?)\n"; return 1; }
+    csv << std::fixed << std::setprecision(4);
+    csv << "algo,n,instance_id,family,capacity,time_ms,value,status,peak_queue,mem_bfs_mo,nodes,mem_kb\n";
+
+    const double octetsParEtat = 32.0;   // un état = 2 long long + 1 masque 64 bits + 2 int
+    int lignes = 0, invalides = 0;
 
     for (int n : tailles) {
-        string nstr = (n < 10 ? "000" : (n < 100 ? "00" : "0")) + to_string(n);
-        // ex: n=10 -> n0010
-        string base = "data/knapsack_n" + nstr + "/";
-        string fInst = base + "instances_n" + nstr + ".csv";
-        string fItems = base + "items_n" + nstr + ".csv";
+        std::vector<Instance> instances;
+        try { instances = loadSample(root, n, perFamily); }
+        catch (const std::exception& e) { std::cerr << "Erreur : " << e.what() << "\n"; continue; }
+        std::printf("n=%d : %zu instances\n", n, instances.size());
 
-        // 1. Lire les instances : id -> (family, capacity)
-        map<string, pair<string,long long>> instInfo;
-        vector<string> ordreIds;
-        {
-            ifstream f = ouvrir(fInst);
-            if (!f.is_open()) { cout << "IMPOSSIBLE d'ouvrir " << fInst << "\n"; continue; }
-            string ligne; getline(f, ligne); // header
-            while (getline(f, ligne)) {
-                if (ligne.empty()) continue;
-                auto p = split(ligne, ',');
-                // p = instance_id, family, n, replicate, capacity
-                if (p.size() < 5) continue;
-                instInfo[p[0]] = {p[1], stoll(p[4])};
-                ordreIds.push_back(p[0]);
+        for (const Instance& in : instances) {
+            BfsResult b;
+            double totalMs = 0.0;
+            int faits = 0;
+            for (int r = 0; r < reps; ++r) {
+                double ms = timeMs([&] { b = bfsSolveEx(in.weights, in.values, in.capacity, timeout); });
+                if (b.status != BfsStatus::OK) break;   // arrêt prématuré : pas de temps à moyenner
+                totalMs += ms; ++faits;
+                if (ms > 2000.0) break;                 // run long : inutile de répéter
             }
-        }
-        // 2. Lire les items : id -> (weights, values)
-        map<string, pair<vector<long long>, vector<long long>>> itemsMap;
-        {
-            ifstream f = ouvrir(fItems);
-            if (!f.is_open()) { cout << "IMPOSSIBLE d'ouvrir " << fItems << "\n"; continue; }
-            string ligne; getline(f, ligne); // header
-            while (getline(f, ligne)) {
-                if (ligne.empty()) continue;
-                auto p = split(ligne, ',');
-                // p = instance_id, ..., weight, value  -> on prend les 2 derniers
-                if (p.size() < 3) continue;
-                long long w = stoll(p[p.size()-2]);
-                long long v = stoll(p[p.size()-1]);
-                itemsMap[p[0]].first.push_back(w);
-                itemsMap[p[0]].second.push_back(v);
+            const bool ok = (b.status == BfsStatus::OK);
+
+            if (ok) {                                   // vérification de la solution renvoyée
+                long long sw = 0, sv = 0;
+                for (int i : b.res.items) { sw += in.weights[i]; sv += in.values[i]; }
+                if (sw > in.capacity || sv != b.res.value) {
+                    ++invalides;
+                    std::printf("  SOLUTION INVALIDE sur %s\n", in.id.c_str());
+                }
             }
-        }
 
-        cout << "n=" << n << " : " << ordreIds.size() << " instances trouvees\n";
+            const double memMo = b.peakQueueStates * octetsParEtat / 1e6;
+            csv << "bfs," << in.n << ',' << in.id << ',' << in.family << ',' << in.capacity << ',';
+            if (ok) csv << totalMs / faits;             // vide si timeout / memout
+            csv << ',';
+            if (ok) csv << b.res.value;
+            csv << ',' << nomStatut(b.status) << ',' << b.peakQueueStates << ',' << memMo << ','
+                << b.res.nodes << ',' << peakMemoryKB() << '\n';
+            ++lignes;
 
-        // 3. On ne prend que 2 instances par famille (pour aller vite)
-        map<string,int> dejaPris;
-        int traitees = 0;
-        for (string id : ordreIds) {
-            string fam = instInfo[id].first;
-            if (dejaPris[fam] >= 2) continue;
-            dejaPris[fam]++;
-
-            long long W = instInfo[id].second;
-            auto &w = itemsMap[id].first;
-            auto &v = itemsMap[id].second;
-            if (w.size() != (size_t)n) continue;
-
-            auto debut = chrono::steady_clock::now();
-            BfsResult b = bfsSolveEx(w, v, W, 5.0);
-            auto fin = chrono::steady_clock::now();
-            double ms = chrono::duration<double, milli>(fin - debut).count();
-            bool timeout = (b.status == BfsStatus::TIMEOUT);
-
-            // ===== CORRECTION MEMBRE B : n=30 =====
-            // Si peak = 8 000 000, la file a explose, ce n'est PAS un succes
-            // meme si timeout = 0
-            bool echecMemoire = (b.peakQueueStates >= 8000000);
-
-            long long valeurAffichee = b.res.value;
-            if (echecMemoire) {
-                valeurAffichee = -1; // -1 = pas de solution trouvee, echec
-            }
-            // =======================================
-
-            csv << n << "," << fam << "," << id << ","
-                << valeurAffichee << "," << ms << "," << timeout << ","
-                << echecMemoire << ","
-                << b.peakQueueStates << "," << b.res.nodes << "\n";
-
-            cout << "  " << fam << " " << id << " val=" << valeurAffichee
-                 << " temps=" << ms << "ms timeout=" << timeout
-                 << " echecMemoire=" << echecMemoire
-                 << " peak=" << b.peakQueueStates << "\n";
-            traitees++;
-            if (traitees >= 10) break;
+            std::printf("  %-28s %s  %-7s  file max=%zu etats (%.1f Mo)\n", in.family.c_str(), in.id.c_str(),
+                        nomStatut(b.status), b.peakQueueStates, memMo);
         }
     }
-    cout << "Fini ! Ouvre resultats_bfs.csv\n";
-    return 0;
+
+    std::printf("Termine : %d lignes dans %s. %s\n", lignes, outPath.c_str(),
+                invalides ? "DES SOLUTIONS SONT INVALIDES !" : "Toutes les solutions sont valides.");
+    return invalides ? 1 : 0;
 }

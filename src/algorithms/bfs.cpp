@@ -64,7 +64,8 @@ BfsResult bfsSolveEx(const std::vector<long long>& w, const std::vector<long lon
     auto stop = [&](BfsStatus st) {     // arrêt prématuré : on ne renvoie aucune valeur partielle
         BfsResult r;
         r.status = st;
-        r.res.timeout = true;           // compat. interface commune (Result01 n'a pas d'autre champ)
+        r.res.timeout = (st == BfsStatus::TIMEOUT);       // temps limite dépassé
+        r.res.memout  = (st == BfsStatus::MEMORY_LIMIT);  // mémoire insuffisante
         r.res.nodes = popped;
         r.peakQueueStates = peakQ;
         r.poolNodes = pool.size();
@@ -124,8 +125,8 @@ BfsResult bfsSolveEx(const std::vector<long long>& w, const std::vector<long lon
 }
 
 // Interface commune du groupe (common.hpp).
-// En cas de timeout OU de limite mémoire, timeout = true (Result01 n'a pas de champ dédié) ;
-// pour connaître la cause exacte, utiliser bfsSolveEx().
+// En cas d'arrêt prématuré : timeout = true (temps limite) ou memout = true (limite mémoire),
+// et aucune valeur n'est renvoyée. bfsSolveEx() donne en plus les statistiques mémoire.
 Result01 bfsSolve(const std::vector<long long>& w, const std::vector<long long>& v,
                   long long W, double timeoutSec) {
     return bfsSolveEx(w, v, W, timeoutSec).res;
