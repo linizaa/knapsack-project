@@ -22,6 +22,16 @@ target_link_libraries(knapsack_main knapsack_lib)
 add_executable(test_small tests/test_small.cpp)
 target_link_libraries(test_small knapsack_lib)
 
+# --- Membre C : test sur vraies instances et expériences DP ---
+add_executable(test_real tests/test_real.cpp)
+target_link_libraries(test_real knapsack_lib)
+
+add_executable(run_dp tools/run_dp.cpp)
+target_link_libraries(run_dp knapsack_lib)
+if(WIN32 AND NOT MSVC)
+  target_link_options(run_dp PRIVATE "-Wl,--stack,268435456")   # pile 256 Mo : récursion du DP top-down
+endif()
+
 if(MSVC)
   target_compile_options(knapsack_lib PRIVATE /W3)
 else()
