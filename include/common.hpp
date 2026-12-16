@@ -29,7 +29,7 @@ struct Result01 {
     std::vector<int> items;     // indices choisis (0-based)
     bool timeout = false;       // true si l'algorithme a dépassé le temps limite
     long long nodes = 0;        // (optionnel) nombre de noeuds / états explorés
-   bool memout = false ;
+    bool memout = false;        // true si la mémoire nécessaire dépasse la limite (pas de résultat)
 };
 
 // ---- Résultat fractionnaire : valeur + (indice, fraction prise) ----
