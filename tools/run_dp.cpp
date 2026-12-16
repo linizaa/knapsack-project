@@ -2,11 +2,14 @@
 // Usage : run_dp.exe <racine> <sortie.csv> <timeout_s> <replicats_max> <nb_runs> <n1> <n2> ...
 // Exemple : run_dp.exe "C:/.../knapsack_dataset_students" results/dp_results.csv 60 3 3 10 20 30
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <string>
+#include <vector>
 #include "common.hpp"
-#include "dp_loader.hpp"
+#include "dataset.hpp"
 
 using Clock = std::chrono::steady_clock;
 

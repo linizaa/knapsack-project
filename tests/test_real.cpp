@@ -1,15 +1,19 @@
 // Test sur de vraies instances du dataset (Membre C).
 // Usage : test_real.exe "<dossier racine du dataset>" [n]
+#include <cstdlib>
 #include <iostream>
+#include <string>
+#include <vector>
 #include "common.hpp"
-#include "dp_loader.hpp"
+#include "dataset.hpp"
 
 int main(int argc, char** argv) {
     if (argc < 2) { std::cerr << "Usage: test_real.exe <racine> [n]\n"; return 2; }
     std::string root = argv[1];
     int n = (argc >= 3) ? std::atoi(argv[2]) : 10;
 
-    std::vector<Instance> all = loadSample(root, n, 0);
+    // 100 replicats par famille = toutes les instances de la taille n
+    std::vector<Instance> all = loadSample(root, n, 100);
     if (all.empty()) { std::cerr << "Aucune instance lue.\n"; return 2; }
     std::cout << all.size() << " instances lues pour n=" << n << "\n";
 
