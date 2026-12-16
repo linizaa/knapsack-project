@@ -40,3 +40,7 @@ if(MSVC)
 else()
   target_compile_options(knapsack_lib PRIVATE -Wall -Wextra)
 endif()
+
+# --- Membre D : banc de mesure des gloutons ---
+add_executable(bench_greedy src/bench_greedy.cpp src/greedy_verify.cpp)
+target_link_libraries(bench_greedy knapsack_lib)
