@@ -1,10 +1,11 @@
 // =====================================================================
-//  bench.hpp : outils de mesure (Membre B : à compléter / améliorer)
-//  - chronomètre, mémoire max, écriture des résultats en CSV
+//  bench.hpp : outils de mesure communs (Membre B)
+//  - chronomètre, pic de mémoire du processus, écriture des résultats en CSV
 // =====================================================================
 #pragma once
 #include <chrono>
 #include <fstream>
+#include <iomanip>
 #include <string>
 
 #ifdef _WIN32
@@ -23,9 +24,10 @@ double timeMs(F&& f) {
 }
 
 // Pic de mémoire du PROCESSUS, en Ko.
-// ATTENTION : ce pic ne redescend jamais. Pour comparer la mémoire de deux
-// algorithmes, il faut les lancer dans deux exécutions séparées
-// (ou mesurer autrement). C'est un point à traiter par le Membre B.
+// Ce pic ne redescend jamais : il mesure tout le programme (dataset chargé compris).
+// C'est pourquoi chaque banc (bench_dfs, bench_bfs, bench_greedy, ...) est un programme
+// séparé, et on complète par une estimation de la mémoire propre à l'algorithme
+// (par ex. pour le BFS : nombre maximal d'états dans la file * taille d'un état).
 inline size_t peakMemoryKB() {
 #ifdef _WIN32
     PROCESS_MEMORY_COUNTERS pmc;
@@ -55,6 +57,7 @@ inline void appendRow(const std::string& path, const BenchRow& r) {
     bool isNew = false;
     { std::ifstream f(path); isNew = !f.good() || f.peek() == std::ifstream::traits_type::eof(); }
     std::ofstream out(path, std::ios::app);
+    out << std::fixed << std::setprecision(4);   // pas de notation 3.60986e+06 pour les grandes valeurs
     if (isNew) out << "algo,n,instance_id,family,capacity,time_ms,value,timeout,mem_kb\n";
     out << r.algo << ',' << r.n << ',' << r.instanceId << ',' << r.family << ',' << r.capacity
         << ',' << r.timeMs << ',' << r.value << ',' << (r.timeout ? 1 : 0) << ',' << r.memKB << '\n';

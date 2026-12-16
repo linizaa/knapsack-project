@@ -19,6 +19,9 @@ endif()
 add_executable(knapsack_main src/main.cpp)
 target_link_libraries(knapsack_main knapsack_lib)
 
+add_executable(bench_bfs src/bench_bfs.cpp)
+target_link_libraries(bench_bfs knapsack_lib)
+
 add_executable(test_small tests/test_small.cpp)
 target_link_libraries(test_small knapsack_lib)
 
