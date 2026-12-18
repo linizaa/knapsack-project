@@ -43,6 +43,7 @@ tests/test_real.cpp       DP top-down = DP bottom-up sur toutes les instances d'
 
 scripts/plot_results.py   graphe du temps moyen à partir d'un CSV de résultats
 results/                  résultats des expériences (voir results/README.md)
+rapport/                  rapport final du projet (PDF)
 data/                     dataset (non versionné, voir data/README.md)
 ```
 
